@@ -272,8 +272,12 @@ function initInstallButton() {
 
 function syncThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", document.documentElement.classList.contains("dark") ? "#10161d" : "#fcfcfc");
+  if (!meta) return;
+  const html = document.documentElement;
+  // Black while the launch splash is up, then match the light/dark header.
+  meta.setAttribute("content", html.classList.contains("pwa-launch") ? "#000000" : html.classList.contains("dark") ? "#10161d" : "#fcfcfc");
 }
+window.syncThemeColor = syncThemeColor;
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;

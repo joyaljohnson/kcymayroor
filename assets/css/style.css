@@ -248,3 +248,50 @@ body {
 [data-pwa-ios-hint][hidden] {
   display: none !important;
 }
+
+/* ---------- PWA: launch splash (black, logo, "KCYM" white + "Ayroor" yellow) ---------- */
+#pwa-splash {
+  display: none;
+}
+html.pwa-launch body {
+  overflow: hidden;
+}
+html.pwa-launch #pwa-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #000;
+  transition: opacity .45s ease;
+}
+#pwa-splash img {
+  width: min(44vw, 200px);
+  height: auto;
+  animation: pwa-splash-in .6s ease both;
+}
+#pwa-splash .pwa-splash-title {
+  margin: 0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(28px, 8vw, 40px);
+  letter-spacing: -.01em;
+  line-height: 1;
+  animation: pwa-splash-in .6s .15s ease both;
+}
+#pwa-splash .pwa-splash-kcym { color: #fff; }
+#pwa-splash .pwa-splash-ayroor { color: #F5C518; }
+#pwa-splash.pwa-splash-hide {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes pwa-splash-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pwa-splash img, #pwa-splash .pwa-splash-title { animation: none; }
+}

@@ -11,7 +11,7 @@
 //
 // Bump VERSION whenever this file changes so old caches are cleared.
 // ============================================================
-const VERSION = "v2";
+const VERSION = "v3";
 const PRECACHE = `kcym-precache-${VERSION}`;
 const PAGES = `kcym-pages-${VERSION}`;
 const ASSETS = `kcym-assets-${VERSION}`;
@@ -49,6 +49,7 @@ const PRECACHE_URLS = [
   "https://cdn.tailwindcss.com/",
   "/assets/icons/icon-192.png",
   "/assets/icons/icon-512.png",
+  "/assets/icons/splash-logo.png",
 ];
 
 // Third-party hosts the site needs to render offline.

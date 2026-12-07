@@ -17,6 +17,7 @@ OUT = ROOT / "assets" / "icons"
 MAROON = (107, 26, 26, 255)   # #6B1A1A — hero colour on the site
 GOLD = (245, 197, 24, 255)    # #F5C518
 WHITE = (255, 255, 255, 255)
+BLACK = (0, 0, 0, 255)
 
 FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf",
@@ -77,7 +78,9 @@ def main():
         if bbox:
             logo = logo.crop(bbox)  # trim transparent padding so sizing is predictable
         mark_fn = lambda s: fit(logo, s)
-        bg = WHITE
+        bg = BLACK
+        # Transparent logo for the in-app launch splash (black page, logo + "KCYM Ayroor")
+        fit(logo, 512).save(OUT / "splash-logo.png")
         scale_any, scale_mask, scale_apple, scale_fav = 0.72, 0.58, 0.74, 0.92
         print("Building icons from", sys.argv[1])
     else:
