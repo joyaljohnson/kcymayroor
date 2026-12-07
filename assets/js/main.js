@@ -200,6 +200,7 @@ function initThemeToggle() {
     const isDark = document.documentElement.classList.toggle("dark");
     localStorage.setItem("theme", isDark ? "dark" : "light");
     syncVerseWidgetsTheme(isDark);
+    syncThemeColor();
   });
 }
 
@@ -216,6 +217,72 @@ function initMembershipDeepLink() {
   }
 }
 
+// ---------- PWA: service worker, install button, theme colour ----------
+// Captured at load time: Chrome can fire beforeinstallprompt before the
+// header partial (which holds the install button) has been injected.
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallUI();
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallUI();
+});
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIOSSafari() {
+  const ua = window.navigator.userAgent;
+  const iOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return iOS && /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+}
+
+function updateInstallUI() {
+  const standalone = isStandalone();
+  document.querySelectorAll("[data-pwa-install]").forEach((btn) => {
+    btn.hidden = standalone || !(deferredInstallPrompt || isIOSSafari());
+  });
+  if (standalone || deferredInstallPrompt) {
+    document.querySelectorAll("[data-pwa-ios-hint]").forEach((el) => (el.hidden = true));
+  }
+}
+
+function initInstallButton() {
+  document.querySelectorAll("[data-pwa-install]").forEach((btn) => {
+    if (btn.dataset.bound === "1") return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        updateInstallUI();
+      } else if (isIOSSafari()) {
+        document.querySelectorAll("[data-pwa-ios-hint]").forEach((el) => (el.hidden = !el.hidden));
+      }
+    });
+  });
+  updateInstallUI();
+  if (isStandalone()) document.documentElement.classList.add("pwa-standalone");
+}
+
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", document.documentElement.classList.contains("dark") ? "#10161d" : "#fcfcfc");
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Service worker not registered", e));
+  });
+}
+registerServiceWorker();
+
 async function initSite() {
   await Promise.all([
     loadPartial("#site-header", "partials/header.html"),
@@ -228,6 +295,8 @@ async function initSite() {
   initThemeToggle();
   initLanguageToggle();
   initMembershipDeepLink();
+  initInstallButton();
+  syncThemeColor();
 }
 
 document.addEventListener("DOMContentLoaded", initSite);

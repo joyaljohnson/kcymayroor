@@ -12,6 +12,8 @@ const I18N_ML = {
   "nav-resources": "വിഭവങ്ങൾ",
   "nav-parish": "ഇടവക",
   "join-us": "അംഗമാകൂ",
+  "pwa-install": "ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യൂ",
+  "pwa-ios-hint": "ഇൻസ്റ്റാൾ ചെയ്യാൻ: Safari-യിലെ <strong>Share</strong> ബട്ടൺ അമർത്തി <strong>Add to Home Screen</strong> തിരഞ്ഞെടുക്കുക.",
   "footer-quicklinks": "പെട്ടെന്നുള്ള ലിങ്കുകൾ",
   "footer-about": "ഞങ്ങളെക്കുറിച്ച്",
   "footer-leadership": "നേതൃത്വം",
