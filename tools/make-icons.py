@@ -73,24 +73,29 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) > 1:
         logo = Image.open(sys.argv[1]).convert("RGBA")
+        bbox = logo.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+        if bbox:
+            logo = logo.crop(bbox)  # trim transparent padding so sizing is predictable
         mark_fn = lambda s: fit(logo, s)
-        bg_any, bg_mask, bg_apple = WHITE, WHITE, WHITE
+        bg = WHITE
+        scale_any, scale_mask, scale_apple, scale_fav = 0.72, 0.58, 0.74, 0.92
         print("Building icons from", sys.argv[1])
     else:
         mark_fn = placeholder_mark
-        bg_any, bg_mask, bg_apple = MAROON, MAROON, MAROON
+        bg = MAROON
+        scale_any, scale_mask, scale_apple, scale_fav = 0.86, 0.62, 0.80, 0.90
         print("No logo given: building placeholder icons")
 
     # "any" icons: rounded square, mark fills most of it
     for s in (192, 512):
-        compose(mark_fn, s, bg_any, 0.86, radius=int(s * 0.22)).save(OUT / f"icon-{s}.png")
+        compose(mark_fn, s, bg, scale_any, radius=int(s * 0.22)).save(OUT / f"icon-{s}.png")
     # maskable: full-bleed background, mark inside the 80% safe zone
     for s in (192, 512):
-        compose(mark_fn, s, bg_mask, 0.62).save(OUT / f"icon-maskable-{s}.png")
+        compose(mark_fn, s, bg, scale_mask).save(OUT / f"icon-maskable-{s}.png")
     # iOS home screen (no transparency allowed)
-    compose(mark_fn, 180, bg_apple, 0.80).convert("RGB").save(OUT / "apple-touch-icon.png")
+    compose(mark_fn, 180, bg, scale_apple).convert("RGB").save(OUT / "apple-touch-icon.png")
     # favicon-sized
-    compose(mark_fn, 32, bg_any, 0.90, radius=6).save(OUT / "favicon-32.png")
+    compose(mark_fn, 32, bg, scale_fav, radius=6).save(OUT / "favicon-32.png")
     print("Wrote", sorted(p.name for p in OUT.iterdir()))
 
 

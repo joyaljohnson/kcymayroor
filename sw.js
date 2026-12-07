@@ -11,7 +11,7 @@
 //
 // Bump VERSION whenever this file changes so old caches are cleared.
 // ============================================================
-const VERSION = "v1";
+const VERSION = "v2";
 const PRECACHE = `kcym-precache-${VERSION}`;
 const PAGES = `kcym-pages-${VERSION}`;
 const ASSETS = `kcym-assets-${VERSION}`;
